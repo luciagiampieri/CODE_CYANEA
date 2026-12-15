@@ -1509,6 +1509,7 @@ export default function AddGastoScreen({
                           setModalPagadorVisible(true);
                         }}
                         error={errores.pagador}
+                        testID="abrir-pagador"
                       />
 
                       <SummaryRow

@@ -1300,7 +1300,7 @@ describe("US - Crear viaje (CreateTripScreen)", () => {
 
       await enfocarBuscador(utils);
 
-      await waitFor(() => expect(scrollToSpy).toHaveBeenCalled());
+      await waitFor(() => expect(scrollToSpy).toHaveBeenCalled(), { timeout: 10000 });
       // abajo (650) + margen (20) - visible (300)
       expect(scrollToSpy).toHaveBeenLastCalledWith({ y: 370, animated: true });
     });

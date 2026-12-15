@@ -1,6 +1,6 @@
 import React from "react";
 import { Alert } from "react-native";
-import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
+import { act, fireEvent, render, waitFor, within } from "@testing-library/react-native";
 
 import AddGastoScreen from "../screens/AddGastoScreen";
 import {
@@ -273,7 +273,7 @@ describe("US 94 - Confirmar gasto precargado desde un comprobante", () => {
     expect(utils.getByTestId("pagador-personal").props.children.join("")).toContain("Bruno Díaz");
 
     await presionar(utils, "Compartido");
-    expect(utils.getByText("Bruno Díaz")).toBeTruthy();
+    expect(within(utils.getByTestId("abrir-pagador")).getByText("Bruno Díaz")).toBeTruthy();
   });
 
   it("AC4: permite cambiar el pagador precargado", async () => {
@@ -281,7 +281,7 @@ describe("US 94 - Confirmar gasto precargado desde un comprobante", () => {
     await escanear(utils);
     await presionar(utils, "Compartido");
 
-    await presionar(utils, "Bruno Díaz"); // abre el selector de pagador
+    await presionarTestId(utils, "abrir-pagador");
     // Se espera más que el paso guiado de "Compartido" (250 ms): como el usuario
     // abrió el selector de pagador a mano, la hoja de división no se tiene que
     // abrir encima (antes quedaban las dos y "Juan Pérez" aparecía dos veces).
