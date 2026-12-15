@@ -1,5 +1,6 @@
 import { Platform } from "react-native";
 import Constants from "expo-constants";
+import { cargarNotificaciones } from "./cargarNotificaciones";
 
 function isExpoGoAndroid() {
   return Platform.OS === "android" && Constants.appOwnership === "expo";
@@ -11,14 +12,10 @@ export function getPushAvailabilityReason() {
   return null;
 }
 
-async function loadNotificationsModule() {
-  return import("expo-notifications");
-}
-
 export async function configureForegroundNotifications() {
   if (getPushAvailabilityReason()) return null;
 
-  const Notifications = await loadNotificationsModule();
+  const Notifications = await cargarNotificaciones();
   Notifications.setNotificationHandler({
     handleNotification: async () => ({
       shouldPlaySound: false,

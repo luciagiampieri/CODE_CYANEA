@@ -43,11 +43,12 @@ export function subscribeNotificationResponses() {
     return { remove: () => {} };
   }
 
+  let activa = true;
   let subscription = { remove: () => {} };
 
   configureForegroundNotifications()
     .then((Notifications) => {
-      if (!Notifications) return;
+      if (!Notifications || !activa) return;
 
       subscription = Notifications.addNotificationResponseReceivedListener(
         (response) => {
@@ -71,6 +72,9 @@ export function subscribeNotificationResponses() {
     });
 
   return {
-    remove: () => subscription.remove(),
+    remove: () => {
+      activa = false;
+      subscription.remove();
+    },
   };
 }

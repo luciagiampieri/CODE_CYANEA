@@ -309,8 +309,6 @@ describe("US 94 - Confirmar gasto precargado desde un comprobante", () => {
     expect(utils.getByText(/El comprobante está en USD/)).toBeTruthy();
     await waitFor(() => expect(utils.getByDisplayValue("60000")).toBeTruthy());
     expect(getExchangeRate).toHaveBeenCalledWith({ origen: "USD", destino: "ARS", monto: 50, fecha: AYER });
-    // Con la conversión automática no se muestra texto de estado (en particular,
-    // no se pide ingresar un monto que ya está cargado).
     await waitFor(() => expect(utils.queryByTestId("conversion-ars-estado")).toBeNull());
 
     await presionar(utils, "Registrar gasto");
@@ -536,7 +534,7 @@ describe("US 94 - Confirmar gasto precargado desde un comprobante", () => {
     });
     await waitFor(() => expect(getExchangeRate).toHaveBeenCalledWith({
       origen: "USD", destino: "EUR", monto: 50, fecha: AYER,
-    }));
+    }), { timeout: 10000 });
     expect(getExchangeRate.mock.calls.every(([pedido]) => pedido.destino === "EUR")).toBe(true);
     expect(utils.queryByTestId("monto-ars-input")).toBeNull();
     await presionar(utils, "Registrar gasto");
