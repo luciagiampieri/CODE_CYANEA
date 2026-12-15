@@ -4,6 +4,7 @@ import { Alert, Platform } from "react-native";
 import TripDetailScreen from "../screens/TripDetailScreen";
 import ChecklistsByCategory from "../components/trip/ChecklistsByCategory";
 import { centerInScroll } from "../utils/scrollHelpers";
+import { abrirPdfOffline } from "../utils/abrirPdfOffline";
 import { activarTecladoUnificado } from "./helpers/tecladoWeb";
 import {
   getActivitySuggestions,
@@ -93,6 +94,8 @@ jest.mock("../services/api", () => ({
 
 // Se espía a quién se lleva a la vista al enfocar un buscador.
 jest.mock("../utils/scrollHelpers", () => ({ centerInScroll: jest.fn() }));
+
+jest.mock("../utils/abrirPdfOffline", () => ({ abrirPdfOffline: jest.fn() }));
 
 // El componente real, envuelto para poder ver qué props le pasa la pantalla.
 jest.mock("../components/trip/ChecklistsByCategory", () => {
@@ -319,7 +322,8 @@ describe("US 127 - Consultar itinerario y documentos sin conexión", () => {
     expect(visor.props.source).toEqual({ uri: "file:///docs/viajes-offline/5/9-foto.jpg" });
   });
 
-  test("sin conexión, un PDF guardado avisa que necesita conexión para abrirse", async () => {
+  test("sin conexión abre un PDF guardado", async () => {
+    abrirPdfOffline.mockResolvedValue();
     getTripDetail.mockRejectedValue(sinRed());
     obtenerItinerarioOffline.mockReturnValue({ detalle: viajeGuardado, sincronizadoEn: null });
     getTripDocuments.mockRejectedValue(sinRed());
@@ -332,9 +336,29 @@ describe("US 127 - Consultar itinerario y documentos sin conexión", () => {
     await fireEvent.press(await findByText("Docs"));
     await fireEvent.press(await findByTestId("documento-abrir-9"));
 
-    expect(Alert.alert).toHaveBeenCalledWith(
-      "Documento guardado",
-      "Este PDF está guardado en el dispositivo, pero para abrirlo necesitás conexión."
+    expect(abrirPdfOffline).toHaveBeenCalledWith("file:///docs/viajes-offline/5/9-pasaje.pdf");
+    expect(Alert.alert).not.toHaveBeenCalled();
+  });
+
+  test("sin conexión avisa si no puede abrir un PDF guardado", async () => {
+    abrirPdfOffline.mockRejectedValue(new Error("sin visor"));
+    getTripDetail.mockRejectedValue(sinRed());
+    obtenerItinerarioOffline.mockReturnValue({ detalle: viajeGuardado, sincronizadoEn: null });
+    getTripDocuments.mockRejectedValue(sinRed());
+    listarDocumentosOffline.mockReturnValue([
+      { idDocumento: 9, documento: documento(), uri: "file:///docs/viajes-offline/5/9-pasaje.pdf" },
+    ]);
+
+    const { findByText, findByTestId } = await renderPantalla();
+
+    await fireEvent.press(await findByText("Docs"));
+    await fireEvent.press(await findByTestId("documento-abrir-9"));
+
+    await waitFor(() =>
+      expect(Alert.alert).toHaveBeenCalledWith(
+        "No se pudo abrir",
+        "Revisá que tengas instalada una aplicación para ver archivos PDF."
+      )
     );
   });
 

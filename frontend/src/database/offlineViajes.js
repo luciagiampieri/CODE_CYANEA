@@ -381,11 +381,11 @@ async function obtenerAccesoOffline(token) {
 export async function sincronizarOffline() {
   if (!habilitado() || sincronizando) return;
 
-  const token = await getStoredToken();
-  if (!token) return;
-
   sincronizando = true;
   try {
+    const token = await getStoredToken();
+    if (!token) return;
+
     const acceso = await obtenerAccesoOffline(token);
     const permitidos = new Set(acceso?.IdsViajes ?? []);
 

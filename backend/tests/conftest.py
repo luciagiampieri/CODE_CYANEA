@@ -6,7 +6,7 @@ from sqlalchemy.ext.compiler import compiles
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
-from datetime import date as date_type, timezone
+from datetime import date as date_type, timedelta, timezone
 from app.main import app
 from app.db.session import Base, get_db
 from app.core.security import hash_password, create_access_token
@@ -250,8 +250,8 @@ def viaje_con_admin(db_session, master_data, usuario_activo):
 
     viaje = Viaje(
         Titulo="Viaje de test",
-        FechaInicio=date_type(2026, 12, 1),
-        FechaFin=date_type(2026, 12, 10),
+        FechaInicio=date_type.today() + timedelta(days=30),
+        FechaFin=date_type.today() + timedelta(days=39),
         IdEstadoViaje=estado_activo.IdEstadoViaje,
         Moneda="ARS",
         IdAdministrador=usuario_activo.IdUsuario,

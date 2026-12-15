@@ -18,7 +18,8 @@ from app.services.notifications import NotificationType
 URL_VOTACIONES = "/api/v1/votaciones"
 URL_DESDE_SUGERENCIAS = f"{URL_VOTACIONES}/desde-sugerencias"
 
-FECHA_DIA = date(2026, 12, 2)
+HOY = date.today()
+FECHA_DIA = date(HOY.year + (1 if HOY.month == 12 else 0), 12, 2)
 ID_DIA = 1
 
 
@@ -286,7 +287,7 @@ def test_fecha_de_cierre_posterior_al_inicio_de_la_primera_actividad_falla(
 ):
     viaje, _ = viaje_con_admin
     ids = _crear_sugerencias(db_session, viaje, usuario_activo, estados_sugerencias, 2)
-    cierre_tarde = datetime(2026, 12, 2, 14, 30, tzinfo=timezone.utc)
+    cierre_tarde = datetime.combine(FECHA_DIA, time(14, 30), tzinfo=timezone.utc)
 
     respuesta = client.post(
         URL_DESDE_SUGERENCIAS,

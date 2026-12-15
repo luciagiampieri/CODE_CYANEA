@@ -154,7 +154,6 @@ export default function LoginScreen({ navigation }) {
 
     setGoogleLoading(true);
     try {
-      handledGoogleResponse.current = null;
       await promptAsync();
     } catch (err) {
       setError("No se pudo iniciar el flujo de Google.");
@@ -177,7 +176,6 @@ export default function LoginScreen({ navigation }) {
 
     setFacebookLoading(true);
     try {
-      handledFacebookResponse.current = null;
       await promptFbAsync();
     } catch (err) {
       setError("No se pudo iniciar el flujo de Facebook.");
@@ -188,23 +186,8 @@ export default function LoginScreen({ navigation }) {
   useEffect(() => {
     if (!response?.type) return;
 
-    console.log("Google auth response", {
-      type: response.type,
-      params: response.params,
-      authentication: response.authentication,
-      error: response.error,
-      url: response.url,
-    });
-
-    const responseKey = JSON.stringify({
-      type: response.type,
-      params: response.params,
-    });
-
-    if (handledGoogleResponse.current === responseKey) {
-      return;
-    }
-    handledGoogleResponse.current = responseKey;
+    if (handledGoogleResponse.current === response) return;
+    handledGoogleResponse.current = response;
 
     if (response.type === "success") {
       const googleToken =
@@ -212,14 +195,6 @@ export default function LoginScreen({ navigation }) {
         response.authentication?.idToken ??
         response.params?.access_token ??
         response.authentication?.accessToken;
-      console.log("Google token selected", {
-        hasParamsIdToken: Boolean(response.params?.id_token),
-        hasAuthenticationIdToken: Boolean(response.authentication?.idToken),
-        hasParamsAccessToken: Boolean(response.params?.access_token),
-        hasAuthenticationAccessToken: Boolean(response.authentication?.accessToken),
-        tokenPreview:
-          typeof googleToken === "string" ? `${googleToken.slice(0, 20)}...` : null,
-      });
       if (!googleToken) {
         setError("Google no devolvio un token válido.");
         setGoogleLoading(false);
@@ -255,20 +230,13 @@ export default function LoginScreen({ navigation }) {
     if (response.type !== "dismiss") {
       setError("Se canceló o falló el inicio de sesión con Google.");
     }
-  }, [googleLoading, login, response]);
+  }, [login, response]);
 
   useEffect(() => {
     if (!fbResponse?.type) return;
 
-    const responseKey = JSON.stringify({
-      type: fbResponse.type,
-      params: fbResponse.params,
-    });
-
-    if (handledFacebookResponse.current === responseKey) {
-      return;
-    }
-    handledFacebookResponse.current = responseKey;
+    if (handledFacebookResponse.current === fbResponse) return;
+    handledFacebookResponse.current = fbResponse;
 
     if (fbResponse.type === "success") {
       const facebookToken =
@@ -310,7 +278,7 @@ export default function LoginScreen({ navigation }) {
     if (fbResponse.type !== "dismiss") {
       setError("Se canceló o falló el inicio de sesión con Facebook.");
     }
-  }, [facebookLoading, login, fbResponse]);
+  }, [login, fbResponse]);
 
   return (
     <View style={styles.screen}>

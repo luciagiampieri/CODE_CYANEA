@@ -17,6 +17,15 @@ from tests.test_trips import _agregar_participante, _crear_usuario, _token_de
 INICIO = date(2026, 12, 1)
 
 
+@pytest.fixture()
+def viaje_con_admin(viaje_con_admin, db_session):
+    viaje, participante = viaje_con_admin
+    viaje.FechaInicio = INICIO
+    viaje.FechaFin = date(2026, 12, 10)
+    db_session.commit()
+    return viaje, participante
+
+
 @pytest.fixture(autouse=True)
 def sin_portada(monkeypatch):
     monkeypatch.setattr(servicio, "descargar_portada", AsyncMock(return_value=None))

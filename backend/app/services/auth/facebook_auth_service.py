@@ -54,7 +54,7 @@ class FacebookAuthService:
             debug_response.raise_for_status()
             debug_data = debug_response.json().get("data", {})
         except httpx.HTTPError as exc:
-            logger.info("Facebook token debug failed: %s", str(exc))
+            logger.info("Facebook token debug failed: %s", type(exc).__name__)
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,
                 detail="No se pudo validar el token de Facebook.",
@@ -87,7 +87,7 @@ class FacebookAuthService:
             profile_response.raise_for_status()
             profile_data = profile_response.json()
         except httpx.HTTPError as exc:
-            logger.info("Facebook profile lookup failed: %s", str(exc))
+            logger.info("Facebook profile lookup failed: %s", type(exc).__name__)
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,
                 detail="No se pudo obtener el perfil de Facebook.",

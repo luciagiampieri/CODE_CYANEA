@@ -131,8 +131,8 @@ def test_ws_no_reenvia_evento_a_quien_no_esta_en_el_mismo_viaje(
 
     otro_viaje = Viaje(
         Titulo="Otro viaje",
-        FechaInicio=date_type(2026, 12, 1),
-        FechaFin=date_type(2026, 12, 10),
+        FechaInicio=date_type.fromordinal(date_type.today().toordinal() + 30),
+        FechaFin=date_type.fromordinal(date_type.today().toordinal() + 39),
         IdEstadoViaje=estado_activo.IdEstadoViaje,
         Moneda="ARS",
         IdAdministrador=otro_usuario.IdUsuario,

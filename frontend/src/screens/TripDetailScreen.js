@@ -149,6 +149,7 @@ import TripAssistantButton from "../components/assistant/TripAssistantButton";
 import { appAlert } from "../components/ui/AppDialog";
 import { datosSubidaDesdeTarea, ofrecerSubirDocumentoTarea } from "../utils/documentosTareas";
 import { avisoTareasAlEliminar } from "../utils/dialogosActividad";
+import { abrirPdfOffline } from "../utils/abrirPdfOffline";
 import { esErrorDeLimite, mostrarLimiteAlcanzado } from "../utils/limitesPlan";
 
 const tabs = [
@@ -1272,9 +1273,11 @@ export default function TripDetailScreen({ navigation, route }) {
       return;
     }
 
-    avisar(
-      "Documento guardado",
-      "Este PDF está guardado en el dispositivo, pero para abrirlo necesitás conexión."
+    abrirPdfOffline(guardado.uri).catch(() =>
+      avisar(
+        "No se pudo abrir",
+        "Revisá que tengas instalada una aplicación para ver archivos PDF."
+      )
     );
   }
 
@@ -1448,6 +1451,7 @@ export default function TripDetailScreen({ navigation, route }) {
       if (cancelado) return;
       try {
         const url = await getItinerarySocketUrl(trip.id);
+        if (cancelado) return;
         socketRef.current = new WebSocket(url);
 
         socketRef.current.onmessage = (event) => {
@@ -1624,6 +1628,7 @@ export default function TripDetailScreen({ navigation, route }) {
         return {
           id: act.idActividad ?? act.IdActividad,
           idLugarInteres: act.idLugarInteres ?? act.IdLugarInteres ?? null,
+          idLugarInteresViaje: act.idLugarInteresViaje ?? act.IdLugarInteresViaje ?? null,
           lugarInteres: act.lugarInteres ?? act.LugarInteres ?? null,
           horaInicio,
           horaFin,
@@ -2319,7 +2324,6 @@ export default function TripDetailScreen({ navigation, route }) {
   }
 
   const [activityFeedback, setActivityFeedback] = useState(null);
-  const [displayedFeedback, setDisplayedFeedback] = useState(null);
   const [generandoRutaDayId, setGenerandoRutaDayId] = useState(null);
   const [generandoDestino, setGenerandoDestino] = useState(null);
   const [mapaModalData, setMapaModalData] = useState(null);
@@ -2534,8 +2538,7 @@ export default function TripDetailScreen({ navigation, route }) {
 
   useEffect(() => {
     if (!activityFeedback) return;
-    setDisplayedFeedback(activityFeedback);
-    const timeout = setTimeout(() => setActivityFeedback(null), 2500);
+    const timeout = setTimeout(() => setActivityFeedback(null), 5000);
     return () => clearTimeout(timeout);
   }, [activityFeedback]);
 
@@ -2564,7 +2567,7 @@ export default function TripDetailScreen({ navigation, route }) {
     }
   }
 
-  if (!trip && !loading) {
+  if (!trip) {
     return (
       <ScreenContainer fullWidth padded={false}>
         <View style={styles.body}>
@@ -4241,6 +4244,19 @@ export default function TripDetailScreen({ navigation, route }) {
         </View>
       ) : null}
 
+      {activityFeedback ? (
+        <View
+          accessibilityLiveRegion="polite"
+          pointerEvents="none"
+          style={[
+            styles.activityFeedback,
+            !activityFeedback.success && styles.activityFeedbackError,
+          ]}
+        >
+          <Text style={styles.activityFeedbackText}>{activityFeedback.message}</Text>
+        </View>
+      ) : null}
+
       <AddActivityScreen
         dayLabel={activityModalDay?.label}
         tripId={trip?.id}
@@ -4253,6 +4269,9 @@ export default function TripDetailScreen({ navigation, route }) {
         }}
         dias={itinerarioDias}
         diaActualId={activityModalDay?.id ?? null}
+        destinos={trip?.destinations}
+        fechaInicio={trip?.startDate}
+        fechaFin={trip?.endDate}
       />
       <AddTrasladoScreen
         visible={!!trasladoModal}
@@ -4801,6 +4820,24 @@ export default function TripDetailScreen({ navigation, route }) {
 const styles = StyleSheet.create({
   scrollContent: {
     paddingBottom: 132,
+  },
+  activityFeedback: {
+    position: "absolute",
+    right: spacing.lg,
+    bottom: 100,
+    left: spacing.lg,
+    zIndex: 20,
+    padding: spacing.md,
+    borderRadius: radii.md,
+    backgroundColor: colors.primary,
+  },
+  activityFeedbackError: {
+    backgroundColor: colors.danger,
+  },
+  activityFeedbackText: {
+    ...textStyles.bodyStrong,
+    color: colors.textInverse,
+    textAlign: "center",
   },
   hero: {
     minHeight: 300,

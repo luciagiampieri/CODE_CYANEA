@@ -66,8 +66,8 @@ def _crear_viaje(db_session, dueno, estado, creado):
     id_estado = db_session.query(EstadoViaje).filter_by(Nombre=estado).one().IdEstadoViaje
     viaje = Viaje(
         Titulo="Viaje",
-        FechaInicio=date(2027, 1, 1),
-        FechaFin=date(2027, 1, 5),
+        FechaInicio=date.today() + timedelta(days=30),
+        FechaFin=date.today() + timedelta(days=34),
         IdEstadoViaje=id_estado,
         Moneda="ARS",
         IdAdministrador=dueno.IdUsuario,

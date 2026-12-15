@@ -71,7 +71,7 @@ class GoogleAuthService:
                     detail = exc.response.text
                 except Exception:
                     detail = None
-            logger.info("Google id_token validation failed: %s", detail or str(exc))
+            logger.info("Google id_token validation failed: %s", detail or type(exc).__name__)
             return None
 
         audience = data.get("aud")
@@ -124,7 +124,7 @@ class GoogleAuthService:
                     detail = exc.response.text
                 except Exception:
                     detail = None
-            logger.info("Google access_token validation failed: %s", detail or str(exc))
+            logger.info("Google access_token validation failed: %s", detail or type(exc).__name__)
             return None
 
         audience = token_data.get("aud") or token_data.get("issued_to") or token_data.get("audience")
@@ -147,7 +147,7 @@ class GoogleAuthService:
                     detail = exc.response.text
                 except Exception:
                     detail = None
-            logger.info("Google userinfo lookup failed: %s", detail or str(exc))
+            logger.info("Google userinfo lookup failed: %s", detail or type(exc).__name__)
             return None
 
         email = (user_data.get("email") or "").strip().lower()
@@ -221,7 +221,7 @@ class GoogleAuthService:
         if usuario.ProveedorAutenticacion != "google":
             usuario.ProveedorAutenticacion = "google"
             changed = True
-        if identity.picture and usuario.FotoUrl != identity.picture:
+        if identity.picture and not usuario.FotoUrl:
             usuario.FotoUrl = identity.picture
             changed = True
         if not usuario.EmailConfirmado:

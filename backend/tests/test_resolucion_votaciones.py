@@ -42,7 +42,7 @@ def estados(db_session):
 @pytest.fixture()
 def dia(db_session, viaje_con_admin):
     viaje, _ = viaje_con_admin
-    dia = DiaCronograma(IdViaje=viaje.IdViaje, Fecha=date(2026, 12, 2), IndiceDia=2)
+    dia = DiaCronograma(IdViaje=viaje.IdViaje, Fecha=viaje.FechaInicio + timedelta(days=1), IndiceDia=2)
     db_session.add(dia)
     db_session.commit()
     db_session.refresh(dia)

@@ -81,10 +81,14 @@ def _agregar_participante(db_session, viaje, usuario, estado_nombre="invitado", 
 def _archivo(nombre="foto.jpg", contenido=b"contenido-fake-imagen", content_type="image/jpeg"):
     return {"archivo": (nombre, io.BytesIO(contenido), content_type)}
 
+FECHA_INICIO = date_type.today() + timedelta(days=30)
+FECHA_FIN = date_type.today() + timedelta(days=39)
+FECHA_FIN_EXTENDIDA = date_type.today() + timedelta(days=44)
+
 TRIP_PAYLOAD = {
     "title": "Viaje a Bariloche",
-    "startDate": "2026-12-01",
-    "endDate": "2026-12-10",
+    "startDate": FECHA_INICIO.isoformat(),
+    "endDate": FECHA_FIN.isoformat(),
     "currency": "ARS",
     "destinations": [
         {"name": "Bariloche", "country": "Argentina", "lat": -41.15, "lng": -71.31}
@@ -143,8 +147,8 @@ def test_update_trip_success(client, auth_headers, viaje_con_admin):
     payload = {
         "title": "Viaje actualizado",
         "description": "Nueva descripcion",
-        "startDate": "2026-12-01",
-        "endDate": "2026-12-15",
+        "startDate": FECHA_INICIO.isoformat(),
+        "endDate": FECHA_FIN_EXTENDIDA.isoformat(),
         "destinations": [{"name": "Bariloche", "country": "Argentina", "lat": -41.15, "lng": -71.31}],
     }
     response = client.put(f"/api/v1/trips/{viaje.IdViaje}", json=payload, headers=auth_headers)
@@ -181,8 +185,8 @@ def test_update_trip_forbidden_for_non_admin(client, db_session, viaje_con_admin
     token = create_access_token({"sub": otro.Email, "user_id": otro.IdUsuario})
     payload = {
         "title": "Intento ajeno",
-        "startDate": "2026-12-01",
-        "endDate": "2026-12-15",
+        "startDate": FECHA_INICIO.isoformat(),
+        "endDate": FECHA_FIN_EXTENDIDA.isoformat(),
         "destinations": [{"name": "Bariloche", "country": "Argentina", "lat": -41.15, "lng": -71.31}],
     }
     response = client.put(
@@ -225,7 +229,7 @@ def test_get_pending_invitations_lista_solo_estado_invitado(client, db_session, 
     admin_otro_viaje = _crear_usuario(db_session, "admin_otro")
     estado_activo = db_session.query(EstadoViaje).filter_by(Nombre="activo").first()
     viaje = Viaje(
-        Titulo="Viaje ajeno", FechaInicio=date_type(2026, 12, 1), FechaFin=date_type(2026, 12, 10),
+        Titulo="Viaje ajeno", FechaInicio=FECHA_INICIO, FechaFin=FECHA_FIN,
         IdEstadoViaje=estado_activo.IdEstadoViaje, Moneda="ARS",
         IdAdministrador=admin_otro_viaje.IdUsuario,
     )
@@ -259,7 +263,7 @@ def test_get_pending_invitations_incluye_los_destinos_del_viaje(
     admin_otro = _crear_usuario(db_session, "admin_destinos")
     estado_activo = db_session.query(EstadoViaje).filter_by(Nombre="activo").first()
     viaje = Viaje(
-        Titulo="Viaje con destino", FechaInicio=date_type(2026, 12, 1), FechaFin=date_type(2026, 12, 10),
+        Titulo="Viaje con destino", FechaInicio=FECHA_INICIO, FechaFin=FECHA_FIN,
         IdEstadoViaje=estado_activo.IdEstadoViaje, Moneda="ARS",
         IdAdministrador=admin_otro.IdUsuario,
     )
@@ -289,7 +293,7 @@ def test_respond_invitation_aceptar_success(client, db_session, master_data, aut
     admin_otro = _crear_usuario(db_session, "admin_otro2")
     estado_activo = db_session.query(EstadoViaje).filter_by(Nombre="activo").first()
     viaje = Viaje(
-        Titulo="Viaje ajeno", FechaInicio=date_type(2026, 12, 1), FechaFin=date_type(2026, 12, 10),
+        Titulo="Viaje ajeno", FechaInicio=FECHA_INICIO, FechaFin=FECHA_FIN,
         IdEstadoViaje=estado_activo.IdEstadoViaje, Moneda="ARS",
         IdAdministrador=admin_otro.IdUsuario,
     )
@@ -314,7 +318,7 @@ def test_respond_invitation_rechazar_success(client, db_session, master_data, au
     admin_otro = _crear_usuario(db_session, "admin_otro3")
     estado_activo = db_session.query(EstadoViaje).filter_by(Nombre="activo").first()
     viaje = Viaje(
-        Titulo="Viaje ajeno", FechaInicio=date_type(2026, 12, 1), FechaFin=date_type(2026, 12, 10),
+        Titulo="Viaje ajeno", FechaInicio=FECHA_INICIO, FechaFin=FECHA_FIN,
         IdEstadoViaje=estado_activo.IdEstadoViaje, Moneda="ARS",
         IdAdministrador=admin_otro.IdUsuario,
     )
@@ -1343,8 +1347,8 @@ def test_leave_trip_usuario_que_abandono_no_puede_modificar(
     payload = {
         "title": "Intento de modificación",
         "description": "No debería poder modificar",
-        "startDate": "2026-12-01",
-        "endDate": "2026-12-15",
+        "startDate": FECHA_INICIO.isoformat(),
+        "endDate": FECHA_FIN_EXTENDIDA.isoformat(),
         "destinations": [
             {
                 "name": "Bariloche",

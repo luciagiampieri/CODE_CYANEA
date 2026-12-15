@@ -337,7 +337,7 @@ export default function InformacionRelevantePorTipo({
                 cantidadFiltrosActivos > 0 ? " con los filtros aplicados" : ""
             }.`;
         }
-        const tipo = ETIQUETA_VISIBILIDAD[filtroVisibilidad]?.toLowerCase();
+        const tipo = { publicos: "pública", privados: "privada" }[filtroVisibilidad];
         const nombres = listaNombres(tiposElegidos.map((t) => t.nombre));
         if (tipo && nombres) return `No hay información ${tipo} en ${nombres}.`;
         if (tipo) return `No hay información ${tipo}.`;

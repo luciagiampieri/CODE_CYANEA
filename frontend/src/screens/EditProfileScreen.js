@@ -266,7 +266,7 @@ export default function EditProfileScreen({ navigation }) {
       await logout();
     } catch (error) {
       setShowDeleteConfirmModal(false);
-      setDeleteError("No se pudo eliminar la cuenta.");
+      appAlert("No se pudo eliminar la cuenta", error.message || "Intentá nuevamente.");
     }
   };
 

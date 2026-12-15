@@ -671,7 +671,10 @@ export async function getPaisesVisitados() {
 }
 
 export async function getAchievements() {
-  return request("/users/me/logros");
+  const response = await fetch(`${API_BASE_URL}/users/me/logros`, {
+    headers: await authHeaders(),
+  });
+  return parseResponse(response, "No se pudieron obtener los logros");
 }
 
 export async function updateCurrentUser(payload) {

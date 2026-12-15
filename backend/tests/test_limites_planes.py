@@ -35,8 +35,8 @@ def _crear_viaje(db, admin, estado="activo"):
     estado_viaje = db.query(EstadoViaje).filter_by(Nombre=estado).first()
     viaje = Viaje(
         Titulo=f"Viaje {estado}",
-        FechaInicio=date(2026, 12, 1),
-        FechaFin=date(2026, 12, 10),
+        FechaInicio=date.fromordinal(date.today().toordinal() + 30),
+        FechaFin=date.fromordinal(date.today().toordinal() + 39),
         IdEstadoViaje=estado_viaje.IdEstadoViaje,
         Moneda="ARS",
         IdAdministrador=admin.IdUsuario,

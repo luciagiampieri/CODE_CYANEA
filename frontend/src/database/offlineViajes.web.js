@@ -135,6 +135,14 @@ export function quitarDocumentoOffline(idDocumento) {
   escribirIndice(indice);
 }
 
+export function eliminarTodoOffline() {
+  const almacen = storage();
+  if (!almacen) return;
+  Array.from({ length: almacen.length }, (_, indice) => almacen.key(indice))
+    .filter((clave) => clave?.startsWith("cyanea:offline:"))
+    .forEach((clave) => almacen.removeItem(clave));
+}
+
 export async function sincronizarOffline() {
   return null;
 }
